@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "61e3424309c609cb5d314185b123b5667f23bf35",
+ "base": "5be40a009b878b4fb385b9b5e219eb03630f3d36",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "1cd56ad702a9f724c4cb3eb3795c12a8164488edacf6303518f1c3dff2331fb3",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+   "line": 101,
+   "exercise": "1.6",
+   "quote": "  val rawData = Mux(io.store, io.store_data, read_bytes)",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "rawData selects which data to record for the memory access. For a store,\nit selects io.store_data. For a load, it selects read_bytes, which has\nalready been shifted so the requested bytes are in the low bits.\n\nIts value matters in the clock cycle when a successful memory access\nreceives a valid response and the instruction retires. The io.access_data\nsignal reads rawData and keeps the low 8, 16, or 32 bits according to\nthe access size."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 160,
+   "exercise": "1.9",
+   "quote": "      memory.io.misaligned -> HaltCause.Misaligned,",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "memory.io.misaligned checks whether the address for a load or store is aligned.\nIf the address is misaligned, the CPU blocks the memory request and reports\nMisaligned. memory.io.fault handles an error response to a request that was\nsent, in which case the CPU reports BadAddress. A misaligned request is\nblocked before it is sent, so fault cannot detect that kind of error.\n\nMuxCase selects the first true condition. Putting misaligned first gives\nMisaligned priority if both signals are true. Reversing the order would\nreport BadAddress in that case. In normal operation, the CPU blocks the\nmisaligned request before it is sent."
+  }
+ ],
+ "answered_at": "2026-12-06T13:13:10+0800"
+}
