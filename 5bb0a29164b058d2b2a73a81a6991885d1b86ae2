@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "5bb0a29164b058d2b2a73a81a6991885d1b86ae2",
+ "base": "61e3424309c609cb5d314185b123b5667f23bf35",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "e0f6ba65bddf5f2913f269d4fa58be30333e1daf7360f6788292fe1b1e4899fe",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 229,
+   "exercise": "2.5",
+   "quote": "}.otherwise {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Suppose the divider is in Iterate with last_step = true and io.kill = true.\nThe next state is Idle. The otherwise branch skips the normal transition\nto Finish because the kill takes priority.\n\nIf the normal transition overrides the kill, the divider enters Finish.\nWhen kill goes low on the next cycle, resp.valid can assert for the\ncanceled request. DivSpec catches this in the test that kills a division\nin each cycle and checks that the divider returns to Idle without a\nresponse and can serve the next request."
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+   "line": 113,
+   "exercise": "2.1",
+   "quote": "    io.result := MuxLookup(io.m.rd_source, base.io.alu_result)(Seq(",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "When rd_write is true, the MuxLookup uses m.rd_source to select the\nmultiplier result for Mul, the divider response bits for Div, or the\nbase ALU result by default.\n\nThe value matters in the cycle when the instruction commits and writes\nto rd. For a division, this is the cycle when the divider asserts\nresp.valid. The CPU connects execute.io.result to\nwrite_back.io.alu_result."
+  }
+ ],
+ "answered_at": "2026-12-07T14:34:35+0800"
+}
