@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "5652d27d9547fc76f4a2a3f7c8c249740ae4b749",
+ "base": "5bb0a29164b058d2b2a73a81a6991885d1b86ae2",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "5c2a3bfbd002f029b2e902a4a3a9dbfd294fd91f4efa404eb8f16139297d46c2",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 282,
+   "exercise": "3.1",
+   "quote": "  io.csr.write := io.csr.cmd.valid && writes && !io.csr.illegal && !trap_taken",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "A valid CSRRW attempts to write 0x2222 to mscratch, which currently\nholds 0x1111, while a trap is taken in the same cycle. The command is\nlegal and requests a write, but trap_taken is true, so io.csr.write\nis false and mscratch keeps 0x1111. If !trap_taken is omitted, CsrSpec\nfails its same-cycle trap check because io.csr.write is true when the\ntest expects false."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+   "line": 106,
+   "exercise": "3.6",
+   "quote": "    mtime_after_write := Cat(wdata, mtime(31, 0))",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Suppose mtime is 4 and a full-word store writes 5 to MtimeHi.\nThis line produces 0x0000000500000004 by replacing the high half\nand preserving the low half. In ClintSpec, tickDivisor is 1 for\nthis test, so the same-cycle tick makes mtime 0x0000000500000005.\nIf the line clears the low half, the result is 0x0000000500000001\ninstead, and ClintSpec fails its assertion after the high-half store."
+  }
+ ],
+ "answered_at": "2026-12-08T21:57:30+0800"
+}
