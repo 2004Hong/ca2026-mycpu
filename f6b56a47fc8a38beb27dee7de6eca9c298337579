@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "f6b56a47fc8a38beb27dee7de6eca9c298337579",
+ "base": "5652d27d9547fc76f4a2a3f7c8c249740ae4b749",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "e7f4bccda9184aed96ef55e9e0cb478b0ce7479a3c886a5110af5aeb6b2eb646",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 97,
+   "exercise": "4.8",
+   "quote": "    expected_pc := io.redirect.bits",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "On a flush, pc is set to the redirect target for the next fetch\nrequest. expected_pc must also be set to that target because it\nlabels the first response kept after the old responses are dropped.\n\nIf only pc is updated, a redirect to 0x200 could fetch the correct\ninstruction but enqueue it with the old expected_pc, such as 0x104.\nA PC-relative branch could then compute its target from the wrong PC."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 416,
+   "exercise": "4.5",
+   "quote": "  mem_free := !mem.valid || completes || trap",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "mem_free is true if MEM is already empty or its instruction\nleaves this cycle by completion or by a trap. The OR lets any\none of these conditions release the slot.\n\nIf we used only !mem.valid, EX would stall for an extra cycle\nwhen a valid MEM instruction completes. If we omitted trap,\nan interrupt with a valid MEM instruction would leave mem_free\nfalse because take_interrupt makes completes false. The trap\nstill releases the slot, and the flush cancels younger instructions."
+  }
+ ],
+ "answered_at": "2026-12-09T18:36:50+0800"
+}
