@@ -84,7 +84,14 @@ class Axi4LiteDecoder(regions: Seq[Region], mutant: Option[String] = None) exten
   // no region (`ar_none`, remembered in `r_none`) is taken at once, reaches no slave, and is
   // answered here, a cycle later at the earliest, with data 0 and the response `unmapped_resp`
   // (AMBA AXI4-Lite spec §A3.4.4; bootcamp 2.3 for `Mux1H`; handout §T5.3).
-  ?
+  val ar_ready = Mux1H(ar_hit.zip(io.slaves.map(_.ar.ready)))
+  val r_valid  = Mux1H(r_sel.zip(io.slaves.map(_.r.valid)))
+  val r_bits   = Mux1H(r_sel.zip(io.slaves.map(_.r.bits)))
+
+  io.master.ar.ready := ar_open && (ar_none || ar_ready)
+  io.master.r.valid  := r_active && (r_none || r_valid)
+  io.master.r.bits.data := Mux(r_none, 0.U, r_bits.data)
+  io.master.r.bits.resp := Mux(r_none, unmapped_resp, r_bits.resp)
 
   // ---- writes: the current write lasts from its first AW or W transfer to its B transfer
   val aw_sent = RegInit(false.B)               // its AW was taken
@@ -118,8 +125,16 @@ class Axi4LiteDecoder(regions: Seq[Region], mutant: Option[String] = None) exten
   // (`b_due`, `w_sel`). A write to an address in no region (`aw_none`, `w_lost`, `w_none`) has
   // its AW and W taken at once, reaches no slave, and is answered here with `unmapped_resp`
   // (AMBA AXI4-Lite spec §A3.3.1 and §A3.4.4; handout §T5.3).
-  ?
-}
+  val aw_ready = Mux1H(aw_hit.zip(io.slaves.map(_.aw.ready)))
+  val w_ready  = Mux1H(w_hit.zip(io.slaves.map(_.w.ready)))
+  val b_valid  = Mux1H(w_sel.zip(io.slaves.map(_.b.valid)))
+  val b_bits   = Mux1H(w_sel.zip(io.slaves.map(_.b.bits)))
+
+  io.master.aw.ready := aw_open && (aw_none || aw_ready)
+  io.master.w.ready  := w_open && w_known && (w_lost || w_ready)
+  io.master.b.valid  := b_due && (w_none || b_valid)
+  io.master.b.bits.resp := Mux(w_none, unmapped_resp, b_bits.resp)
+  }
 
 /** Two masters to one slave, with a fixed priority: `io.high` before `io.low` (the crossbar
   * connects the data master to `high` and the instruction master to `low`, T5-03).
@@ -164,7 +179,13 @@ class Axi4LiteArbiter extends Module {
   // take it: the slave must then see the same master's request again. `ar_kept` and `ar_owner`
   // are registers for you to keep what that takes (AMBA AXI4-Lite spec §A3.2.1; bootcamp
   // 3.2_interlude (Decoupled); handout §T5.3).
-  ?
+  ar_low := Mux(ar_kept, ar_owner, !io.high.ar.valid)
+
+  val ar_waiting = io.slave.ar.valid && !io.slave.ar.ready
+  ar_kept := ar_waiting
+  when(ar_waiting) {
+    ar_owner := ar_low
+  }
   when(io.slave.ar.fire) {
     r_busy  := true.B
     r_owner := ar_low
@@ -206,7 +227,14 @@ class Axi4LiteArbiter extends Module {
   // happens, and the choice is then open, made from the masters' `AWVALID` as for reads.
   // Otherwise it is the holding write's master. `w_held` and `w_owner` are registers for you to
   // keep that in; `b_due` and `w_free` read them (handout §T5.3).
-  ?
+  w_low := Mux(w_free, !io.high.aw.valid, w_owner)
+
+  when(w_free) {
+    w_held := aw_valid
+    when(aw_valid) {
+      w_owner := w_low
+    }
+  }
   io.high.b.valid  := io.slave.b.valid && b_due && !w_owner
   io.low.b.valid   := io.slave.b.valid && b_due && w_owner
   io.high.b.bits   := io.slave.b.bits
