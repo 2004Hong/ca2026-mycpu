@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "81fd3b0bb80d635feaad6a54aa53487cbc0fa0d9",
+ "base": "f6b56a47fc8a38beb27dee7de6eca9c298337579",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "69af546fe9950e0ee373260b844e8b646daf6b4b0bda8e46f78eba47d88c1ef2",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 113,
+   "exercise": "5.1",
+   "quote": "  io.axi.ar.valid := live && (start_read || ar_wait)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Suppose the core starts a read while ARREADY is low. The master\nasserts ARVALID in the first cycle and sets ar_wait for the next\ncycle because the address was not accepted.\n\nIn the next cycle, live=1, start_read=0, and ar_wait=1. This line\nproduces ARVALID=1, so the master keeps the read address available\nuntil the slave accepts it.\n\nIf I remove `|| ar_wait`, ARVALID drops before ARREADY goes high.\nThe delayed-ARREADY case in Axi4LiteMasterSpec then fails because\nthe protocol checker reports \"ARVALID fell before ARREADY\"."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+   "line": 186,
+   "exercise": "5.2",
+   "quote": "  when(ar_waiting) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "ar_waiting is true when the slave sees ARVALID but ARREADY is low.\nI save ar_low in that cycle so that, on the next cycle, ar_kept and\nar_owner can keep the same master's address on the AR channel.\n\nIf I used when(io.slave.ar.fire), the owner would only be saved\nafter the address was accepted. For example, suppose low's address\nis presented while ARREADY is low, but ar_owner still holds high\nfrom a previous request. On the next cycle, ar_kept would be true\nand the multiplexer would select that stale owner. The slave could\nthen see the address change or ARVALID drop before the handshake."
+  }
+ ],
+ "answered_at": "2026-12-10T22:34:40+0800"
+}
