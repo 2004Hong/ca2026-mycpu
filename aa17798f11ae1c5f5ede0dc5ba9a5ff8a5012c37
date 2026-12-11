@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "aa17798f11ae1c5f5ede0dc5ba9a5ff8a5012c37",
+ "base": "81fd3b0bb80d635feaad6a54aa53487cbc0fa0d9",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "0687f3fb61c35e81f13e603770120197d44dade5bd89bbbab5b900695c6395a8",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 81,
+   "exercise": null,
+   "quote": "    srli    t3, a1, 11",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "srli t3, a1, 11 reads the jump offset from a1, shifts it right by 11 bits, and writes the result to t3. This moves offset bit 11 to bit 0, where the next andi can isolate it. Both a1 and t3 are caller-saved, so the routine may use them without restoring them before returning. It must preserve any callee-saved registers it uses."
+  },
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 170,
+   "exercise": null,
+   "quote": "    addi    sp, sp, -16",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "addi sp, sp, -16 allocates a 16-byte stack frame for each non-base-case call. The frame holds ra and the current n ^ x value so both survive the recursive call. It also keeps sp 16-byte aligned.\n\nRemoving this line would save one instruction per non-base-case call, or one cycle on the single-cycle CPU if that instruction ran normally. But the recursive calls would overwrite each other’s saved values, and the epilogue would still add 16 to sp. The routine could then return to the wrong address, so it would no longer be a valid performance comparison. The base case already skips this instruction."
+  }
+ ],
+ "answered_at": "2026-12-11T19:44:59+0800"
+}
