@@ -1,0 +1,57 @@
+{
+ "schema": 2,
+ "student": "Q36151401",
+ "email": "2853ahj@gmail.com",
+ "head": "6be8a5e0e2f5dbe8c9ed1aea7dd5ad24a14a89f9",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "4c8dff73251cbea6ba6138bcc9e442c5dbbff998bb13b131edc2659fe76d5142",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+   "line": 114,
+   "exercise": "5.1",
+   "quote": "  io.axi.aw.valid := live && (start_write || aw_wait)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "Suppose the master starts a write while AWREADY is low. The write address has not transferred, so on the next cycle, live = 1, start_write = 0, and aw_wait = 1. The expression evaluates to 1 && (0 || 1) = 1, keeping AWVALID high until the address handshake occurs.\n\nIf I remove || aw_wait, AWVALID drops as soon as start_write goes low. The delayed-`AWREADY` case in Axi4LiteMasterSpec catches this and reports AWVALID fell before AWREADY. Even if the W channel has already transferred the write data, the write cannot complete because the slave never accepted the address."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 96,
+   "exercise": "4.8",
+   "quote": "    pc := io.redirect.bits",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "When flush is high, io.redirect.bits holds the address of the first\ninstruction on the new path. I assign it directly to pc so the next\nfetch request starts at that address. The flush update takes priority\nover the sequential pc + 4 update, even if req.fire is high in the\nsame cycle.\n\nFor example, if pc is 0x80000100 and the redirect target is\n0x80000200, the next request should fetch 0x80000200. If pc + 4\ntakes priority, fetch continues on the old path at 0x80000104.\nIf I add 4 to the redirect target, fetch starts at 0x80000204\nand skips the first instruction on the new path."
+  }
+ ],
+ "answered_at": "2026-12-21T19:51:08+0800"
+}
